@@ -87,7 +87,7 @@ export function PageHero({ label, title, intro, actions, image, video, crumbs }:
           <p className="dot-label text-cream/85" style={{ animationDelay: "60ms" }}>
             {label}
           </p>
-          <h1 className="h-display mt-3 text-[1.875rem] md:mt-4 md:text-[clamp(2.25rem,4.3vw,3.875rem)]" style={{ animationDelay: "140ms" }}>
+          <h1 className="h-display mt-3 text-[1.75rem] md:mt-4 md:text-[clamp(2.125rem,3.9vw,3.5rem)]" style={{ animationDelay: "140ms" }}>
             {title}
           </h1>
           {intro && (

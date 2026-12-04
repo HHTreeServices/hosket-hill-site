@@ -57,7 +57,7 @@ export function Hero() {
         {/* Header watches this: once the top of the hero text nears the bar, it turns solid. */}
         <div id="hero-sentinel" aria-hidden="true" className="h-px w-px" />
         <div className="hero-in max-w-[64rem]">
-          <h1 className="h-display text-[1.875rem] md:text-[clamp(2.25rem,4.3vw,3.875rem)]" style={{ animationDelay: "100ms" }}>
+          <h1 className="h-display text-[1.75rem] md:text-[clamp(2.125rem,3.9vw,3.5rem)]" style={{ animationDelay: "100ms" }}>
             Tree surgery and site clearance across {site.region} and the North West
           </h1>
           <p className="lede mt-4 max-w-[38rem] text-cream/85" style={{ animationDelay: "240ms" }}>
