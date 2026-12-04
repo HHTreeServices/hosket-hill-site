@@ -37,9 +37,17 @@ export function Hero() {
           src="/images/video/hero-1920-v2-poster.jpg"
           phoneSrc="/images/video/hero-phone-sq-poster.jpg"
           alt="Aerial view of our Unimog and tractor with trailer driving along an autumn track between fields"
+          position="50% 100%"
           priority
         />
-        <LoopVideo src="/videos/hero-1920-v2.mp4" phoneSrc="/videos/hero-phone-sq.mp4" />
+        {/* Anchored to the bottom: on screens wider than the clip, the top is cropped rather
+            than both ends, which lifts the machines clear of the heading. */}
+        <LoopVideo
+          src="/videos/hero-1920-v2.mp4"
+          av1Src="/videos/hero-1920-v3-av1.mp4"
+          phoneSrc="/videos/hero-phone-sq.mp4"
+          position="50% 100%"
+        />
         {/* 40% (was 55%) with the brighter grade; the bottom gradient keeps the
             text readable. Phones only need the header legible, so a light tint and a short top fade. */}
         <div aria-hidden="true" className="absolute inset-0 bg-forest-900/15 md:bg-forest-900/40" />

@@ -7,7 +7,8 @@ import { Pause, Play } from "./Icons";
  * Looping muted clip over its poster: the homepage and hub heroes, and the project pages
  *. Fills its positioned parent. The poster frame is a next/image under
  * it, so the page paints straight away; the clip fades in once it is actually playing.
- * Phones get their own cut.
+ * Phones get their own cut. A sharper AV1 cut can go first for browsers that play it, with
+ * the H.264 clip as the fallback.
  *
  * Starts as soon as possible (phone heroes sat on the still for 2 to 3
  * seconds). The <video> is in the server HTML with autoplay, so the phone starts fetching
@@ -38,10 +39,16 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 export function LoopVideo({
   src,
   phoneSrc,
+  av1Src,
+  position,
   buttonPosition = heroButton,
 }: {
   src: string;
   phoneSrc?: string;
+  /** Optional AV1 cut of `src`, tried before it (sharper at the same file size) */
+  av1Src?: string;
+  /** CSS object-position, for screens whose shape crops the clip (default: centre) */
+  position?: string;
   /** Tailwind position classes for the pause button (default: top right of a hero) */
   buttonPosition?: string;
 }) {
@@ -52,9 +59,12 @@ export function LoopVideo({
 
   // Raw HTML so `muted` reaches the browser before React runs (see above)
   const html =
-    `<video class="hero-video absolute inset-0 h-full w-full object-cover" muted loop playsinline autoplay preload="auto" aria-hidden="true">` +
+    `<video class="hero-video absolute inset-0 h-full w-full object-cover"${position ? ` style="object-position:${esc(position)}"` : ""} muted loop playsinline autoplay preload="auto" aria-hidden="true">` +
     (phoneSrc
       ? `<source src="${esc(phoneSrc)}" type="video/mp4" media="(max-width: 767px) and ${motionOK}">`
+      : "") +
+    (av1Src
+      ? `<source src="${esc(av1Src)}" type='video/mp4; codecs="av01.0.08M.08"' media="${motionOK}">`
       : "") +
     `<source src="${esc(src)}" type="video/mp4" media="${motionOK}"></video>`;
 
