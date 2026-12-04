@@ -1,0 +1,713 @@
+@import "tailwindcss";
+
+/*
+  Palette. Forest green (#11332B),
+  amber and olive sampled from the Hosket Hill logo (#F8A818, #405018).
+  Amber is only ever a fill with ink text on it: it fails contrast as text on cream.
+*/
+@theme {
+  --color-forest-900: #0b241c;
+  --color-forest-800: #11332b;
+  --color-forest-700: #1a4537;
+  --color-forest-600: #245a47;
+  --color-moss: #405018;
+  --color-amber: #f4a41c;
+  --color-amber-deep: #d98e0c;
+  /* Creams one step deeper. Was #f4efe6,
+     #eae3d5, #d9d0bc. */
+  --color-cream: #ede7db;
+  --color-cream-2: #ddd3c1;
+  --color-cream-3: #cfc3ab;
+  --color-ink: #1a1f1c;
+  --color-ink-soft: #4b544e;
+  --color-rust: #a3361c; /* form errors only */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-deep: #1da851;
+
+  --font-display: var(--font-display), Arial, sans-serif;
+  --font-body: var(--font-body), Arial, sans-serif;
+
+
+  --breakpoint-xs: 30rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+/* Section rhythm */
+.section {
+  /* Top trimmed: less empty space above each section header */
+  padding-top: clamp(3rem, 5.5vw, 5rem);
+  padding-bottom: clamp(4rem, 8vw, 7.5rem);
+}
+.container {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+/* Wide: full bleed with a slim gutter. Used by the header and hero. */
+.container-wide {
+  width: 100%;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+/* Typography. Archivo headings: heavy and tightly tracked. */
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.125rem, 3.8vw, 3.375rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.h-card {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.lede {
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Small eyebrow label above a heading. The amber dot that used to sit in front of it was
+   dropped as it read as AI-generated; the class name stays so every
+   label keeps its style. */
+.dot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Keyboard focus: one clear amber ring everywhere (buttons keep their fill sweep too). */
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+}
+
+/* Header bar (Header.tsx). Solid green, except over a hero. Before the header's script has
+   checked the scroll position (.header-auto), a page with a hero starts transparent, so
+   it doesn't flash green while loading. */
+.header-solid,
+.header-auto {
+  background-color: var(--color-forest-800);
+  box-shadow: 0 1px 0 rgba(244, 239, 230, 0.08);
+}
+body:has(#hero-sentinel) .header-auto {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Skip link: hidden until a keyboard user tabs to it, then shown top left over the header. */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 999px;
+  background: var(--color-amber);
+  color: var(--color-ink);
+  padding: 0.6rem 1.2rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+/* The skip link moves focus to <main>; no ring around the whole page */
+#main:focus {
+  outline: none;
+}
+
+/* Buttons: pills are the one rounded shape (plus round icon buttons). Sentence case, 18px,
+   12px x 24px padding, no arrow. Icons (phone, WhatsApp) still allowed.
+   Hover: a slanted pill of --btn-fill sweeps up
+   from the bottom right while the label (two copies, see BtnLabel.tsx) swings out on an
+   arc and back in from below. Each variant sets its fill and the text colour on top. */
+.btn {
+  --btn-fill: var(--color-forest-900);
+  --btn-on: var(--color-cream);
+  --btn-move: 150%;
+  --btn-rotate: 20deg;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  transition:
+    color 0.45s cubic-bezier(0.625, 0.05, 0, 1),
+    border-color 0.45s cubic-bezier(0.625, 0.05, 0, 1),
+    transform 0.2s ease;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: 120%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--btn-fill);
+  transform-origin: 50% 0;
+  transform: rotate(-45deg) translate(0, 300%);
+  transition: transform 0.45s cubic-bezier(0.625, 0.05, 0, 1);
+}
+.btn-label {
+  display: grid;
+  place-items: center;
+}
+.btn-label > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform-origin: 50% 1000%;
+  transition: transform 0.45s cubic-bezier(0.625, 0.05, 0, 1);
+}
+.btn-label > span:nth-child(1) {
+  transform: none;
+  transition-delay: 0.075s;
+}
+.btn-label > span:nth-child(2) {
+  transform: translate(calc(var(--btn-move) * -0.2), calc(var(--btn-move) * 2.5)) rotate(calc(var(--btn-rotate) * -2));
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--btn-on);
+  }
+  .btn:hover::before {
+    transform: none;
+  }
+  .btn:hover .btn-label > span:nth-child(1) {
+    transform: translate(calc(var(--btn-move) * 0.2), calc(var(--btn-move) * -2.5)) rotate(calc(var(--btn-rotate) * 2));
+    transition-delay: 0s;
+  }
+  .btn:hover .btn-label > span:nth-child(2) {
+    transform: none;
+    transition-delay: 0.075s;
+  }
+}
+.btn:focus-visible {
+  color: var(--btn-on);
+}
+.btn:focus-visible::before {
+  transform: none;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (min-width: 640px) {
+  .btn {
+    font-size: 1.125rem;
+  }
+}
+/* Amber: deep green sweeps in, cream text, the amber outline stays (works on the dark
+   heroes and on cream). */
+.btn-amber {
+  background: var(--color-amber);
+  color: var(--color-ink);
+  border-color: var(--color-amber);
+  --btn-fill: var(--color-forest-900);
+  --btn-on: var(--color-cream);
+}
+/* Green: amber sweeps in, dark text. */
+.btn-forest {
+  background: var(--color-forest-800);
+  color: var(--color-cream);
+  border-color: var(--color-forest-800);
+  --btn-fill: var(--color-amber);
+  --btn-on: var(--color-ink);
+}
+@media (hover: hover) {
+  .btn-forest:hover {
+    border-color: var(--color-amber);
+  }
+}
+/* Outline on cream: fills deep green. */
+.btn-outline-ink {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+  --btn-fill: var(--color-forest-800);
+  --btn-on: var(--color-cream);
+}
+@media (hover: hover) {
+  .btn-outline-ink:hover {
+    border-color: var(--color-forest-800);
+  }
+}
+/* Outline on dark: fills cream. */
+.btn-outline-cream {
+  background: transparent;
+  color: var(--color-cream);
+  border-color: rgb(237 231 219 / 0.6);
+  --btn-fill: var(--color-cream);
+  --btn-on: var(--color-ink);
+}
+@media (hover: hover) {
+  .btn-outline-cream:hover {
+    border-color: var(--color-cream);
+  }
+}
+/* Cream (on dark): amber sweeps in. */
+.btn-cream {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  border-color: var(--color-cream);
+  --btn-fill: var(--color-amber);
+  --btn-on: var(--color-ink);
+}
+@media (hover: hover) {
+  .btn-cream:hover {
+    border-color: var(--color-amber);
+  }
+}
+
+/* Text link with chevron, matching the hero's "Browse services". */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  /* Taller tap area (44px) without moving anything: padding out, negative margin back */
+  padding-block: 0.6rem;
+  margin-block: -0.6rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.link-arrow svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.2s ease;
+}
+.link-arrow:hover svg {
+  transform: translateX(3px);
+}
+
+/* Hero load-in, the one bit of motion on load: each direct child fades up once, staggered
+   by its inline animation-delay. */
+.hero-in > * {
+  animation: hero-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Background clips (hero and split cards) sit over their poster image and fade in once
+   they are actually playing, so there's never a black frame. */
+.hero-video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.split-video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.hero-video[data-ready],
+.split-video[data-ready] {
+  opacity: 1;
+}
+
+/* Split cards: the hovered or focused tile widens and the other
+   narrows, the overlay deepens, and the line and arrow slide in. Widening needs a mouse
+   and room for the narrow tile's title, so it starts at lg, with the full 70/30 split from xl. */
+@media (hover: hover) and (min-width: 1024px) {
+  .split-text {
+    width: 24rem;
+    max-width: none;
+  }
+  .split-cell {
+    transition: flex-grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .split-row:has(.split-card:hover, .split-card:focus-visible) .split-cell {
+    flex-grow: 0.75;
+  }
+  .split-row .split-cell:has(.split-card:hover, .split-card:focus-visible) {
+    flex-grow: 1.25;
+  }
+}
+@media (hover: hover) and (min-width: 1280px) {
+  .split-row:has(.split-card:hover, .split-card:focus-visible) .split-cell {
+    flex-grow: 0.6;
+  }
+  .split-row .split-cell:has(.split-card:hover, .split-card:focus-visible) {
+    flex-grow: 1.4;
+  }
+}
+.split-card .split-shade {
+  transition: opacity 0.5s ease;
+}
+.split-card .split-line {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease 0.05s;
+}
+.split-card .split-line > * {
+  overflow: hidden;
+}
+.split-card .split-arrow {
+  opacity: 0;
+  transform: translate(-16px, 16px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.split-card:hover .split-shade,
+.split-card:focus-visible .split-shade {
+  opacity: 1;
+}
+.split-card:hover .split-line,
+.split-card:focus-visible .split-line {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.split-card:hover .split-arrow,
+.split-card:focus-visible .split-arrow {
+  opacity: 1;
+  transform: none;
+}
+/* No hover on touch: show the line and arrow from the start. */
+@media (hover: none) {
+  .split-card .split-line {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .split-card .split-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Service list hover reveal (commercial list on the homepage).
+   Only on devices that can hover; touch screens see every description, no motion.
+   - Rows have a fixed minimum height and centre their content, so as the description
+     opens (grid rows 0fr -> 1fr) the title glides up to make room.
+   - The description text rises from below a mask (translateY 100% -> 0), slightly after
+     the space starts opening.
+   - An amber line draws along the bottom of the hovered row; the other titles dim. */
+.svc-line {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@media (hover: hover) {
+  .svc-row {
+    min-height: 8.25rem;
+  }
+  .svc-desc {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .svc-desc-mask {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .svc-desc-text {
+    opacity: 0;
+    transform: translateY(100%);
+    transition:
+      opacity 0.4s ease 0.06s,
+      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s;
+  }
+  .svc-title {
+    transition: opacity 0.3s ease;
+  }
+  .svc-arrow {
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .svc-line {
+    transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .svc-row:hover .svc-desc,
+  .svc-row:focus-visible .svc-desc {
+    grid-template-rows: 1fr;
+  }
+  .svc-row:hover .svc-desc-text,
+  .svc-row:focus-visible .svc-desc-text {
+    opacity: 1;
+    transform: none;
+  }
+  .svc-row:hover .svc-arrow,
+  .svc-row:focus-visible .svc-arrow {
+    transform: translateX(6px);
+  }
+  .svc-row:hover .svc-line,
+  .svc-row:focus-visible .svc-line {
+    transform: scaleX(1);
+  }
+  .svc-list:hover .svc-row:not(:hover) .svc-title,
+  .svc-list:focus-within .svc-row:not(:focus-visible):not(:hover) .svc-title {
+    opacity: 0.45;
+  }
+}
+
+/* Photo cards (homepage residential cards, review cards): on hover an amber line draws
+   along the bottom. */
+.rcard-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rcard:hover .rcard-line,
+.rcard:focus-visible .rcard-line {
+  transform: scaleX(1);
+}
+
+/* Reviews slider track: full width, but the first card lines up with the content
+   container's left edge and the row runs off the right of the screen.
+   Percentages here are of the track's own width, so no 100vw scrollbar error. */
+.reviews-track {
+  --track-gutter: max(clamp(1rem, 4vw, 2.5rem), calc((100% - 82rem) / 2 + clamp(1rem, 4vw, 2.5rem)));
+  padding-inline: var(--track-gutter);
+  scroll-padding-inline: var(--track-gutter);
+}
+
+/* Generic image hover for cards */
+.img-zoom img {
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.img-zoom:hover img {
+  transform: scale(1.04);
+}
+
+/* Long-form legal text (privacy policy). Numbered section headings, amber dot bullets. */
+.legal {
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.legal > section + section {
+  margin-top: 3rem;
+}
+.legal h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--color-forest-800);
+}
+.legal h2 span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-amber-deep);
+}
+.legal p,
+.legal ul {
+  margin-top: 1rem;
+}
+.legal ul li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.legal ul li + li {
+  margin-top: 0.375rem;
+}
+.legal ul li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.68em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--color-amber);
+}
+.legal a {
+  color: var(--color-forest-800);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+.legal a:hover {
+  text-decoration-color: var(--color-amber);
+}
+
+/* Form fields (contact page). Slightly rounded to sit inside the rounded form card,
+   with a 2px forest underline inset on focus instead of a glow.
+   Errors switch the border to rust. */
+.field-label {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-forest-800);
+}
+.field-input {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.8125rem 1rem;
+  background: var(--color-cream);
+  border: 1px solid rgb(26 31 28 / 0.18);
+  border-radius: 0.625rem;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.field-input::placeholder {
+  color: rgb(75 84 78 / 0.7);
+}
+.field-input:hover {
+  border-color: rgb(26 31 28 / 0.35);
+}
+.field-input:focus {
+  outline: none;
+  background: #fbf8f2;
+  border-color: var(--color-forest-800);
+  box-shadow: inset 0 -2px 0 var(--color-forest-800);
+}
+.field-input[aria-invalid="true"] {
+  border-color: var(--color-rust);
+  box-shadow: inset 0 -2px 0 var(--color-rust);
+}
+textarea.field-input {
+  resize: vertical;
+  min-height: 8.5rem;
+}
+
+/* Image placeholder blocks for shots the client has not sent yet */
+.ph {
+  background-color: var(--color-cream-3);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 14px,
+    rgb(26 31 28 / 0.06) 14px 15px
+  );
+  color: var(--color-ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1rem;
+}
+
+/* Hide scrollbar on horizontal card rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-in > * {
+    animation: none;
+  }
+  .split-cell,
+  .img-zoom img,
+  .btn,
+  .btn svg,
+  .link-arrow svg {
+    transition: none;
+  }
+  /* No swing or sweep: the fill simply appears */
+  .btn::before,
+  .btn-label > span {
+    transition: none;
+  }
+  .btn-label > span:nth-child(2) {
+    visibility: hidden;
+  }
+  .btn:hover .btn-label > span:nth-child(1) {
+    transform: none;
+  }
+  .svc-desc,
+  .svc-desc-text,
+  .svc-title,
+  .svc-arrow,
+  .svc-line,
+  .rcard-line {
+    transition: none;
+  }
+}
+
+/* Before and after slider: vertical swipes still scroll the page on touch screens, and the
+   handle shows the focus ring when the (invisible) range input has keyboard focus. */
+.ba-range {
+  touch-action: pan-y;
+}
+.ba-slider:has(.ba-range:focus-visible) .ba-handle {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+}

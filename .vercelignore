@@ -1,0 +1,13 @@
+# Not needed to build or serve the site; keeps the upload small and the notes private
+shots/
+content/
+docs/
+.claude/
+.playwright-mcp/
+DRAFT_COPY.md
+PLACEHOLDERS.md
+IMAGES_NEEDED.md
+CLAUDE.md
+# Local keys (Cloudflare's test keys); the real ones live in Vercel's settings
+.env.local
+.env*.local
