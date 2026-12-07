@@ -36,9 +36,9 @@ function subscribe(onChange: () => void) {
 /**
  * One of the two homepage tiles. With a mouse, clips
  * play only on hover or keyboard focus: the hovered tile widens (see
- * .split-row in globals.css) and plays, the other narrows and pauses. So that hover starts
- * the clip at once, it downloads in the background as the section nears the screen.
- * Touch screens have no hover, so there each clip plays while its tile
+ * .split-row in globals.css) and plays, the other narrows and pauses. So that hover or
+ * scrolling starts the clip at once, it downloads in the background as the section nears
+ * the screen. Touch screens have no hover, so there each clip plays while its tile
  * is at least half on screen and pauses once it scrolls away, with a small pause button
  * (WCAG 2.2.2); phones get a smaller upright cut. Reduced motion and data saving keep the
  * poster still, and never download the clip.
@@ -49,10 +49,12 @@ export function SplitVideoCard({ card }: { card: SplitCardData }) {
   const [playing, setPlaying] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
 
-  // Mouse: fetch the clip early so hover plays at once
+  // Fetch the clip before the tile reaches the screen, so hover (mouse) or scrolling (touch)
+  // starts it at once. Waiting until the tile was half on screen left phones on the still
+  // frame for several seconds, often until they had scrolled past.
   useEffect(() => {
     const v = ref.current;
-    if (!v || mode !== "hover") return;
+    if (!v || mode === "off") return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
@@ -60,7 +62,7 @@ export function SplitVideoCard({ card }: { card: SplitCardData }) {
         v.load();
         io.disconnect();
       },
-      { rootMargin: "600px 0px" },
+      { rootMargin: mode === "hover" ? "600px 0px" : "100% 0px" },
     );
     io.observe(v);
     return () => io.disconnect();
@@ -72,10 +74,8 @@ export function SplitVideoCard({ card }: { card: SplitCardData }) {
     if (!v || mode !== "scroll") return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && !userPaused) {
-          v.preload = "auto";
-          v.play().catch(() => {});
-        } else v.pause();
+        if (e.isIntersecting && !userPaused) v.play().catch(() => {});
+        else v.pause();
       },
       { threshold: 0.5 },
     );
@@ -162,13 +162,14 @@ export function SplitVideoCard({ card }: { card: SplitCardData }) {
           </span>
         </div>
       </Link>
-      {/* Outside the link, since a button can't sit inside one */}
+      {/* Outside the link, since a button can't sit inside one. Bottom left, clear of the title,
+          the arrow and the floating WhatsApp button. */}
       {mode === "scroll" && (
         <button
           type="button"
           onClick={toggle}
           aria-label={playing ? `Pause ${card.title.toLowerCase()} video` : `Play ${card.title.toLowerCase()} video`}
-          className="absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-cream/30 bg-forest-900/30 text-cream/80 transition-colors hover:border-cream/60 hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+          className="absolute bottom-4 left-4 flex h-9 w-9 items-center justify-center rounded-full border border-cream/40 bg-forest-900/60 text-cream/90 transition-colors hover:border-cream/60 hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>

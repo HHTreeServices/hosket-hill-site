@@ -130,7 +130,7 @@ export function LoopVideo({
           type="button"
           onClick={toggle}
           aria-label={playing ? "Pause background video" : "Play background video"}
-          className={`absolute ${buttonPosition} z-10 flex h-9 w-9 items-center justify-center rounded-full border border-cream/30 bg-forest-900/30 text-cream/80 transition-colors hover:border-cream/60 hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber`}
+          className={`absolute ${buttonPosition} z-10 flex h-9 w-9 items-center justify-center rounded-full border border-cream/40 bg-forest-900/60 text-cream/90 transition-colors hover:border-cream/60 hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber`}
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
